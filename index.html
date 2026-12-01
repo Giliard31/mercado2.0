@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -11,10 +12,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mercado 2.0" />
 
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192x192.png" />
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -22,6 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
+    /* Variáveis de tema azul claro e branco + escala de acessibilidade */
     :root {
       --font-scale: 1;
       --bg-page: #f8fafc;
@@ -41,62 +39,55 @@
     body {
       background-color: var(--bg-page);
       color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    .glass-blue {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(224, 242, 254, 0.88));
-      backdrop-filter: blur(12px);
-      border: 1.5px solid #bae6fd;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- BANNER DE INSTALAÇÃO NO TOPO NA PRIMEIRA ABERTURA -->
-  <div id="install-banner" class="hidden fixed top-3 left-3 right-3 z-50 max-w-md mx-auto bg-white rounded-2xl p-4 shadow-2xl border-2 border-sky-500">
-    <div class="flex items-center gap-3">
-      <img id="banner-app-icon" src="./icons/icon-192x192.png" alt="Ícone Meu Mercado" class="w-12 h-12 rounded-xl shadow shrink-0 bg-sky-600" />
-      <div class="flex-1 min-w-0">
-        <p class="text-sm font-black text-sky-950 leading-tight">Instalar esse aplicativo</p>
-        <p class="text-xs text-slate-600 mt-0.5">Adicione o Meu Mercado 2.0 na tela inicial do seu celular.</p>
-      </div>
-      <button id="btn-banner-close" type="button" aria-label="Fechar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-    </div>
-    <button id="btn-banner-install" type="button" class="mt-3 w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-black py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
-      <i data-lucide="download" class="w-5 h-5"></i>
-      <span>INSTALAR ESSE APLICATIVO</span>
-    </button>
-  </div>
-
-  <!-- TELA DE ENTRADA -->
+  <!-- TELA INICIAL DE ENTRADA / CRIAÇÃO DE CONTA -->
   <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-sky-100 via-sky-50 to-white">
     <div class="w-full max-w-md bg-white rounded-3xl p-6 shadow-xl border-2 border-sky-100 space-y-5">
       <div class="flex flex-col items-center text-center">
-        <img src="./icons/icon-192x192.png" alt="Meu Mercado 2.0" class="w-20 h-20 rounded-2xl shadow-lg mb-3" />
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-600 to-sky-800 flex items-center justify-center text-white shadow-lg mb-3">
+          <i data-lucide="shopping-cart" class="w-10 h-10"></i>
+        </div>
         <h1 class="text-2xl font-black text-sky-950">Meu Mercado 2.0</h1>
         <p class="text-sm text-slate-600 mt-1">Controle simples de compras, saldo e histórico mensal</p>
       </div>
 
       <div class="pt-1">
         <div class="grid grid-cols-2 gap-2 bg-sky-50 p-1 rounded-xl mb-3 border border-sky-200">
-          <button id="tab-login" type="button" class="py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white">Entrar</button>
-          <button id="tab-register" type="button" class="py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100">Criar Conta</button>
+          <button id="tab-login" type="button" class="py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white transition cursor-pointer">Entrar</button>
+          <button id="tab-register" type="button" class="py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100 transition cursor-pointer">Criar Conta</button>
         </div>
 
         <form id="auth-form" class="space-y-3">
           <div>
             <label for="auth-email" class="block text-xs font-bold text-slate-600 uppercase mb-1">E-mail</label>
-            <input id="auth-email" type="email" required placeholder="seu@email.com" class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-600" />
+            <input
+              id="auth-email"
+              type="email"
+              required
+              placeholder="seu@email.com"
+              class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-600"
+            />
           </div>
+
           <div>
             <label for="auth-password" class="block text-xs font-bold text-slate-600 uppercase mb-1">Senha</label>
-            <input id="auth-password" type="password" required placeholder="••••••••" class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-600" />
+            <input
+              id="auth-password"
+              type="password"
+              required
+              placeholder="••••••••"
+              class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-600"
+            />
           </div>
+
           <p id="auth-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center"></p>
+
           <button id="btn-auth-submit" type="submit" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold py-3 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition cursor-pointer">
             <span id="auth-submit-label">Acessar Conta</span>
           </button>
@@ -116,7 +107,9 @@
         </button>
 
         <div class="flex items-center gap-2">
-          <img src="./icons/icon-192x192.png" alt="Logo" class="w-7 h-7 rounded-lg shadow-sm" />
+          <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          </div>
           <span class="font-black text-base text-sky-950">Meu Mercado 2.0</span>
         </div>
 
@@ -131,7 +124,7 @@
           <p id="display-total-cart" class="text-lg font-black text-sky-950 mt-0.5">R$ 0,00</p>
         </div>
 
-        <button id="btn-card-saldo" type="button" class="text-left bg-white border-2 border-sky-200 hover:border-sky-400 rounded-2xl p-2.5 transition">
+        <button id="btn-card-saldo" type="button" class="text-left bg-white border-2 border-sky-200 hover:border-sky-400 rounded-2xl p-2.5 transition cursor-pointer">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Saldo Disponível</p>
           <p id="display-balance" class="text-lg font-black text-sky-600 mt-0.5">Definir</p>
         </button>
@@ -143,26 +136,39 @@
 
       <!-- FORMULÁRIO FIXO PARA ADICIONAR ITEM -->
       <form id="add-item-form" class="sticky top-[132px] z-10 bg-white border-2 border-sky-200 rounded-2xl p-3 shadow-md space-y-2.5">
-        <input id="item-name" type="text" placeholder="Nome do item (opcional)" class="w-full rounded-xl border-2 border-sky-100 bg-sky-50/50 px-3.5 py-2 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500" />
+        <input
+          id="item-name"
+          type="text"
+          placeholder="Nome do item (opcional)"
+          class="w-full rounded-xl border-2 border-sky-100 bg-sky-50/50 px-3.5 py-2 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+        />
 
         <div class="grid grid-cols-12 gap-2">
           <div class="col-span-7 relative">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-sky-700">R$</span>
-            <input id="item-price" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full rounded-xl border-2 border-sky-100 bg-sky-50/50 pl-8 pr-3 py-2 text-sm font-black text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500" />
+            <input
+              id="item-price"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="0,00"
+              class="w-full rounded-xl border-2 border-sky-100 bg-sky-50/50 pl-8 pr-3 py-2 text-sm font-black text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+            />
           </div>
 
           <div class="col-span-5 flex items-center justify-between rounded-xl border-2 border-sky-100 bg-sky-50/50 px-1.5">
-            <button id="btn-qty-minus" type="button" aria-label="Diminuir quantidade" class="p-1.5 text-sky-700 hover:bg-sky-100 rounded-lg font-bold">
+            <button id="btn-qty-minus" type="button" aria-label="Diminuir quantidade" class="p-1.5 text-sky-700 hover:bg-sky-100 rounded-lg font-bold cursor-pointer">
               <i data-lucide="minus" class="w-4 h-4"></i>
             </button>
             <input id="item-qty" type="number" min="1" value="1" required class="w-9 bg-transparent text-center text-sm font-black text-slate-900 focus:outline-none" />
-            <button id="btn-qty-plus" type="button" aria-label="Aumentar quantidade" class="p-1.5 text-sky-700 hover:bg-sky-100 rounded-lg font-bold">
+            <button id="btn-qty-plus" type="button" aria-label="Aumentar quantidade" class="p-1.5 text-sky-700 hover:bg-sky-100 rounded-lg font-bold cursor-pointer">
               <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-extrabold py-2.5 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition">
+        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-extrabold py-2.5 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition cursor-pointer">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>Adicionar ao Carrinho</span>
         </button>
@@ -182,7 +188,7 @@
           <div id="cart-items-list" class="mt-2.5 space-y-2"></div>
         </div>
 
-        <button id="btn-open-receipt" type="button" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition">
+        <button id="btn-open-receipt" type="button" class="w-full bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition cursor-pointer">
           <i data-lucide="receipt" class="w-4 h-4"></i>
           <span>Finalizar Compra (Ver Notinha)</span>
         </button>
@@ -190,38 +196,40 @@
     </main>
 
     <!-- BOTÃO FLUTUANTE DO CHAT -->
-    <button id="btn-open-chat" type="button" aria-label="Abrir mensagens" class="fixed bottom-4 right-4 z-30 bg-sky-600 hover:bg-sky-700 text-white p-3.5 rounded-2xl shadow-xl active:scale-95 transition">
+    <button id="btn-open-chat" type="button" aria-label="Abrir mensagens" class="fixed bottom-4 right-4 z-30 bg-sky-600 hover:bg-sky-700 text-white p-3.5 rounded-2xl shadow-xl active:scale-95 transition cursor-pointer">
       <i data-lucide="message-circle" class="w-6 h-6"></i>
       <span id="chat-unread-dot" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
     </button>
   </div>
 
   <!-- MENU GAVETA LATERAL -->
-  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40"></div>
+  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-slate-950/50 z-40"></div>
   <aside id="drawer-panel" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r-2 border-sky-200 z-50 -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
     <div class="p-4 bg-sky-50 border-b-2 border-sky-200 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="./icons/icon-192x192.png" alt="Ícone" class="w-10 h-10 rounded-xl shadow" />
+        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow">
+          <i data-lucide="store" class="w-5 h-5"></i>
+        </div>
         <div>
           <h3 class="font-black text-sm text-sky-950">Menu do Mercado</h3>
           <p id="drawer-budget-label" class="text-xs font-bold text-sky-700">Orçamento: Não definido</p>
         </div>
       </div>
-      <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-sky-100">
+      <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-sky-100 cursor-pointer">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-4 space-y-5">
-      <!-- CONTROLE DE LETRA (A PEQUENO E A GRANDE ATÉ 130%) -->
+      <!-- CONTROLE DE LETRA (100% ATÉ 130%) -->
       <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3">
         <p class="text-xs font-extrabold uppercase text-sky-800 mb-2">Tamanho da Letra</p>
         <div class="grid grid-cols-2 gap-2">
-          <button id="btn-font-smaller" type="button" class="bg-white hover:bg-sky-100 border-2 border-sky-200 rounded-xl py-2 font-black text-sky-900 flex items-center justify-center gap-1 active:scale-95 transition">
+          <button id="btn-font-smaller" type="button" class="bg-white hover:bg-sky-100 border-2 border-sky-200 rounded-xl py-2 font-black text-sky-900 flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer">
             <span class="text-xs">A</span>
             <span class="text-[11px] font-bold text-sky-700">-</span>
           </button>
-          <button id="btn-font-larger" type="button" class="bg-sky-600 hover:bg-sky-700 border-2 border-sky-600 rounded-xl py-2 font-black text-white flex items-center justify-center gap-1 active:scale-95 transition">
+          <button id="btn-font-larger" type="button" class="bg-sky-600 hover:bg-sky-700 border-2 border-sky-600 rounded-xl py-2 font-black text-white flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer">
             <span class="text-lg leading-none">A</span>
             <span class="text-xs font-bold">+</span>
           </button>
@@ -230,7 +238,7 @@
       </div>
 
       <!-- DEFINIR / EDITAR QUANTO VAI GASTAR -->
-      <button id="btn-drawer-budget" type="button" class="w-full bg-white hover:bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-between text-left transition">
+      <button id="btn-drawer-budget" type="button" class="w-full bg-white hover:bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-between text-left transition cursor-pointer">
         <span class="flex items-center gap-2.5 text-sm font-extrabold text-sky-950">
           <i data-lucide="wallet" class="w-4 h-4 text-sky-600"></i>
           <span>Definir Quanto Vai Gastar</span>
@@ -238,7 +246,7 @@
         <i data-lucide="chevron-right" class="w-4 h-4 text-sky-600"></i>
       </button>
 
-      <!-- ANÁLISES MENSAIS EM CANVAS (SEM RANKING DE ITENS) -->
+      <!-- ANÁLISES MENSAIS EM CANVAS -->
       <div class="bg-white border-2 border-sky-200 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <h4 class="text-xs font-black uppercase text-sky-800 flex items-center gap-1.5">
@@ -262,7 +270,7 @@
 
     <div class="p-3.5 border-t-2 border-sky-200 bg-sky-50 flex items-center justify-between">
       <span class="text-xs font-bold text-slate-600">Meu Mercado 2.0</span>
-      <button id="btn-logout" type="button" class="text-xs font-extrabold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+      <button id="btn-logout" type="button" class="text-xs font-extrabold text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer">
         <i data-lucide="log-out" class="w-4 h-4"></i>
         <span>Sair</span>
       </button>
@@ -270,7 +278,7 @@
   </aside>
 
   <!-- MODAL: QUANTO VAI GASTAR NO MERCADO -->
-  <div id="budget-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="budget-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white border-2 border-sky-200 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
       <div class="flex items-center gap-2.5">
         <div class="p-2.5 rounded-xl bg-sky-100 text-sky-700">
@@ -288,10 +296,10 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-cancel-budget" type="button" class="rounded-xl border-2 border-sky-200 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-sky-50">
+        <button id="btn-cancel-budget" type="button" class="rounded-xl border-2 border-sky-200 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-sky-50 cursor-pointer">
           Sem Limite
         </button>
-        <button id="btn-save-budget" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow">
+        <button id="btn-save-budget" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow cursor-pointer">
           Salvar Valor
         </button>
       </div>
@@ -299,7 +307,7 @@
   </div>
 
   <!-- MODAL: EDITAR ITEM DO CARRINHO -->
-  <div id="edit-item-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="edit-item-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white border-2 border-sky-200 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
       <h3 class="text-base font-black text-sky-950">Editar Item</h3>
       <div class="space-y-3">
@@ -319,25 +327,27 @@
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="btn-cancel-edit-item" type="button" class="rounded-xl border-2 border-sky-200 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-sky-50">Cancelar</button>
-        <button id="btn-save-edit-item" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow">Salvar Alteração</button>
+        <button id="btn-cancel-edit-item" type="button" class="rounded-xl border-2 border-sky-200 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-sky-50 cursor-pointer">Cancelar</button>
+        <button id="btn-save-edit-item" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow cursor-pointer">Salvar Alteração</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: ALERTA DE SALDO / SEM SALDO NA CARTEIRA -->
-  <div id="low-balance-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MODAL: ALERTA COM VIBRAÇÃO (<= R$ 10, < R$ 5 E NEGATIVO COM SIM/NÃO) -->
+  <div id="low-balance-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div id="low-balance-card" class="bg-white border-2 border-amber-300 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5">
       <div id="low-balance-icon-box" class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
         <i data-lucide="bell-ring" class="w-7 h-7"></i>
       </div>
       <h3 id="low-balance-title" class="text-base font-black text-sky-950">Saldo na Faixa de R$ 10,00!</h3>
       <p id="low-balance-text" class="text-xs font-semibold text-slate-600"></p>
+
       <div id="low-balance-actions-single">
         <button id="btn-close-low-balance" type="button" class="w-full rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow cursor-pointer">
           Entendi
         </button>
       </div>
+
       <div id="low-balance-actions-negative" class="hidden grid grid-cols-2 gap-2.5">
         <button id="btn-negative-no" type="button" class="rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 py-2.5 text-xs font-extrabold cursor-pointer">
           Não (Desfazer)
@@ -350,7 +360,7 @@
   </div>
 
   <!-- MODAL: NOTINHA DO MERCANTIL -->
-  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white border-2 border-sky-200 rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col max-h-[85vh]">
       <div class="text-center border-b-2 border-dashed border-sky-200 pb-3">
         <p class="text-xs font-black uppercase tracking-widest text-sky-700">Cupom de Conferência</p>
@@ -372,10 +382,10 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-4">
-        <button id="btn-close-receipt" type="button" class="rounded-xl border-2 border-sky-200 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-sky-50">
+        <button id="btn-close-receipt" type="button" class="rounded-xl border-2 border-sky-200 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-sky-50 cursor-pointer">
           Voltar
         </button>
-        <button id="btn-confirm-archive" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow">
+        <button id="btn-confirm-archive" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow cursor-pointer">
           Finalizar e Salvar
         </button>
       </div>
@@ -383,11 +393,11 @@
   </div>
 
   <!-- MODAL: DETALHES DO HISTÓRICO -->
-  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white border-2 border-sky-200 rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col max-h-[82vh]">
       <div class="flex items-center justify-between pb-2.5 border-b border-sky-100">
         <h3 id="history-modal-title" class="text-sm font-black text-sky-950">Compra Arquivada</h3>
-        <button id="btn-close-history-modal" type="button" class="p-1 rounded-lg text-slate-500 hover:bg-sky-50">
+        <button id="btn-close-history-modal" type="button" class="p-1 rounded-lg text-slate-500 hover:bg-sky-50 cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -399,8 +409,8 @@
     </div>
   </div>
 
-  <!-- MODAL: MENSAGENS ENTRE CELULARES NO MESMO LOGIN -->
-  <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+  <!-- MODAL: MENSAGENS ENTRE CELULARES COM BOTÃO APAGAR HISTÓRICO -->
+  <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white border-2 border-sky-200 rounded-t-3xl sm:rounded-3xl w-full max-w-md h-[78vh] sm:h-[540px] shadow-2xl flex flex-col overflow-hidden">
       <div class="p-3.5 bg-sky-50 border-b-2 border-sky-200 flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -422,154 +432,31 @@
 
       <form id="chat-form" class="p-3 border-t-2 border-sky-200 bg-white flex items-center gap-2">
         <input id="chat-input" type="text" required placeholder="Escrever mensagem..." class="flex-1 rounded-xl border-2 border-sky-200 bg-sky-50/50 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sky-600" />
-        <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white p-2.5 rounded-xl shadow">
+        <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white p-2.5 rounded-xl shadow cursor-pointer">
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: GUIA DE INSTALAÇÃO -->
-  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border-2 border-sky-200 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5">
-      <img src="./icons/icon-192x192.png" alt="Ícone" class="w-16 h-16 rounded-2xl mx-auto shadow" />
-      <h3 class="text-base font-black text-sky-950">Instalar na Área de Trabalho e Gaveta</h3>
-      <p class="text-xs font-medium text-slate-600 leading-relaxed">
-        No navegador do celular, toque no menu de opções (<b>⋮</b> ou <b>Compartilhar</b>) e escolha <b>"Instalar aplicativo"</b> ou <b>"Adicionar à tela inicial"</b>. O ícone aparecerá na área de trabalho e na gaveta de aplicativos.
-      </p>
-      <button id="btn-close-install-modal" type="button" class="w-full rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow">
-        Entendi
-      </button>
-    </div>
-  </div>
-
   <script>
+    /**
+     * Renderiza os ícones Lucide com segurança.
+     */
     function safeIcons() {
       try {
         if (window.lucide && typeof window.lucide.createIcons === "function") {
           window.lucide.createIcons();
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn("Falha ao renderizar ícones:", err);
+      }
     }
     safeIcons();
 
-    // Gera ícones PNG válidos em canvas (192x192 e 512x512) caso ./icons/icon-192x192.png não carregue
-    function createAppIconDataUrl(size) {
-      const c = document.createElement("canvas");
-      c.width = size;
-      c.height = size;
-      const ctx = c.getContext("2d");
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, "#0284c7");
-      grad.addColorStop(1, "#0369a1");
-      ctx.fillStyle = grad;
-      const r = size * 0.2;
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.lineTo(size - r, 0);
-      ctx.quadraticCurveTo(size, 0, size, r);
-      ctx.lineTo(size, size - r);
-      ctx.quadraticCurveTo(size, size, size - r, size);
-      ctx.lineTo(r, size);
-      ctx.quadraticCurveTo(0, size, 0, size - r);
-      ctx.lineTo(0, r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = size * 0.065;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(size * 0.22, size * 0.30);
-      ctx.lineTo(size * 0.31, size * 0.30);
-      ctx.lineTo(size * 0.38, size * 0.60);
-      ctx.lineTo(size * 0.72, size * 0.60);
-      ctx.lineTo(size * 0.78, size * 0.38);
-      ctx.lineTo(size * 0.34, size * 0.38);
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(size * 0.42, size * 0.72, size * 0.055, 0, Math.PI * 2);
-      ctx.arc(size * 0.68, size * 0.72, size * 0.055, 0, Math.PI * 2);
-      ctx.fill();
-      return c.toDataURL("image/png");
-    }
-
-    const fallbackIcon192 = createAppIconDataUrl(192);
-    const fallbackIcon512 = createAppIconDataUrl(512);
-
-    // Substitui qualquer imagem de ícone quebrada pelo ícone PNG gerado
-    document.querySelectorAll('img[src*="icon-192x192.png"]').forEach((img) => {
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = fallbackIcon192;
-      };
-    });
-
-    // Verifica se manifest.json e os ícones existem; se não existirem, injeta manifest válido para o Chrome habilitar a instalação
-    (async function ensureInstallableManifest() {
-      let needsDynamicManifest = false;
-      try {
-        const res = await fetch("./manifest.json", { cache: "no-store" });
-        if (!res.ok) {
-          needsDynamicManifest = true;
-        } else {
-          const mf = await res.json();
-          if (!mf.icons || !mf.icons.length) {
-            needsDynamicManifest = true;
-          } else {
-            const iconRes = await fetch(mf.icons[0].src, { cache: "no-store" });
-            if (!iconRes.ok) needsDynamicManifest = true;
-          }
-        }
-      } catch (_) {
-        needsDynamicManifest = true;
-      }
-
-      if (needsDynamicManifest) {
-        const startUrl = window.location.href.split("#")[0];
-        const scopeUrl = startUrl.substring(0, startUrl.lastIndexOf("/") + 1);
-        const manifestObj = {
-          name: "Meu Mercado 2.0",
-          short_name: "Mercado 2.0",
-          description: "Controle simples de compras, saldo e histórico mensal",
-          start_url: startUrl,
-          scope: scopeUrl,
-          display: "standalone",
-          orientation: "portrait",
-          background_color: "#f8fafc",
-          theme_color: "#0284c7",
-          icons: [
-            { src: fallbackIcon192, sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: fallbackIcon512, sizes: "512x512", type: "image/png", purpose: "any" }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-        const manifestUrl = URL.createObjectURL(blob);
-        let linkEl = document.querySelector('link[rel="manifest"]');
-        if (!linkEl) {
-          linkEl = document.createElement("link");
-          linkEl.rel = "manifest";
-          document.head.appendChild(linkEl);
-        }
-        linkEl.href = manifestUrl;
-
-        const faviconEl = document.querySelector('link[rel="icon"]');
-        if (faviconEl) faviconEl.href = fallbackIcon192;
-        const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
-        if (appleIconEl) appleIconEl.href = fallbackIcon192;
-      }
-    })();
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
+    /**
+     * Inicialização segura do Firebase com fallback local para ambientes de preview.
+     */
     const firebaseConfig = {
       apiKey: "AIzaSyBxQIwcjg3qp4-eJ9ORQnD2plWqb7LDzzc",
       authDomain: "mercado2-c741b.firebaseapp.com",
@@ -583,50 +470,23 @@
     let auth = null;
     let db = null;
     try {
-      firebase.initializeApp(firebaseConfig);
+      if (window.firebase && Array.isArray(window.firebase.apps) && window.firebase.apps.length === 0) {
+        firebase.initializeApp(firebaseConfig);
+      }
       auth = firebase.auth();
       db = firebase.firestore();
     } catch (e) {
-      console.warn("Firebase offline/indisponível no ambiente:", e);
+      console.warn("Firebase em modo local/offline:", e);
     }
 
-    function getLoggedUserName() {
-      const email = (currentUser && currentUser.email) ? currentUser.email : "";
-      if (email) {
-        const prefix = email.split("@")[0].split(/[._-]/)[0];
-        if (prefix) return prefix.charAt(0).toUpperCase() + prefix.slice(1);
-      }
-      const badgeText = (document.getElementById("session-badge")?.textContent || "").trim();
-      if (badgeText && badgeText !== "Teste") {
-        const clean = badgeText.split(/[._-]/)[0];
-        return clean.charAt(0).toUpperCase() + clean.slice(1);
-      }
-      return "Usuário";
-    }
-
-    function getDeviceOwnerLabel() {
-      return `Aparelho ${getLoggedUserName()}`;
-    }
-
-    // Classificação automática opcional por categoria quando o usuário digita o nome do item
-    function detectItemCategory(name) {
-      const n = (name || "").trim().toLowerCase();
-      if (!n) return null;
-      const hortifruti = ["banana", "maçã", "maca", "laranja", "tomate", "batata", "cebola", "alho", "alface", "couve", "cenoura", "limão", "limao", "mamão", "mamao", "melancia", "abacaxi", "uva", "morango", "pepino", "pimentão", "pimentao", "chuchu", "abóbora", "abobora", "repolho", "brocolis", "brócolis", "quiabo", "maxixe", "inhame", "mandioca", "macaxeira", "fruta", "verdura", "legume", "hortifruti"];
-      const cereais = ["arroz", "feijão", "feijao", "milho", "trigo", "aveia", "flocão", "flocao", "cuscuz", "fubá", "fuba", "farinha", "macarrão", "macarrao", "lentilha", "grão de bico", "grao de bico", "ervilha", "soja", "cereal", "granola", "farofa", "polvilho", "amido"];
-      if (hortifruti.some((k) => n.includes(k))) return "Hortifrúti";
-      if (cereais.some((k) => n.includes(k))) return "Cereais";
-      return null;
-    }
-
-    // Identificador único deste celular/navegador para troca de mensagens no mesmo login
+    // Identificador exclusivo deste dispositivo/sessão
     let deviceId = localStorage.getItem("meu_mercado_device_id");
     if (!deviceId) {
       deviceId = "cel-" + Math.random().toString(36).substring(2, 7).toUpperCase();
       localStorage.setItem("meu_mercado_device_id", deviceId);
     }
 
-    // Zoom de letra (1.0 até 1.30)
+    // Controle de tamanho da fonte (1.00 até 1.30)
     let fontScale = parseFloat(localStorage.getItem("meu_mercado_font_scale") || "1");
     if (isNaN(fontScale) || fontScale < 1 || fontScale > 1.3) fontScale = 1;
 
@@ -635,7 +495,9 @@
       localStorage.setItem("meu_mercado_font_scale", fontScale.toFixed(2));
       const pct = Math.round(fontScale * 100);
       const ind = document.getElementById("font-size-indicator");
-      if (ind) ind.textContent = pct === 100 ? "Tamanho normal (100%)" : `Tamanho: ${pct}% (máx. 130%)`;
+      if (ind) {
+        ind.textContent = pct === 100 ? "Tamanho normal (100%)" : `Tamanho: ${pct}% (máx. 130%)`;
+      }
     }
     applyFontScale();
 
@@ -649,7 +511,12 @@
       applyFontScale();
     });
 
-    // Vibração e alerta sonoro quando o saldo atinge <= R$ 10, < R$ 5 ou fica negativo (< R$ 0)
+    /**
+     * Controle de vibração, som e alertas nas faixas:
+     * 1) <= R$ 10,00 pela primeira vez
+     * 2) < R$ 5,00 pela primeira vez
+     * 3) < R$ 0,00 (negativo) pela primeira vez com opções "Não (Desfazer)" e "Sim (Continuar)"
+     */
     let alertedTenOrLess = false;
     let alertedUnderFive = false;
     let alertedNegative = false;
@@ -666,17 +533,18 @@
           navigator.vibrate(pattern);
         }
       } catch (_) {}
+
       try {
         const card = document.getElementById("low-balance-card");
         if (card) {
           card.animate([
             { transform: "translateX(0px)" },
-            { transform: "translateX(-6px)" },
-            { transform: "translateX(6px)" },
-            { transform: "translateX(-4px)" },
-            { transform: "translateX(4px)" },
+            { transform: "translateX(-7px)" },
+            { transform: "translateX(7px)" },
+            { transform: "translateX(-5px)" },
+            { transform: "translateX(5px)" },
             { transform: "translateX(0px)" }
-          ], { duration: 280, iterations: 2 });
+          ], { duration: 300, iterations: 2 });
         }
       } catch (_) {}
     }
@@ -709,6 +577,7 @@
         resetBalanceAlerts();
         return;
       }
+
       if (bal >= 5) {
         alertedUnderFive = false;
         alertedNegative = false;
@@ -718,16 +587,21 @@
 
       const singleBox = document.getElementById("low-balance-actions-single");
       const negBox = document.getElementById("low-balance-actions-negative");
+      const cardEl = document.getElementById("low-balance-card");
+      const iconBox = document.getElementById("low-balance-icon-box");
       const titleEl = document.getElementById("low-balance-title");
       const textEl = document.getElementById("low-balance-text");
 
+      // 3) Saldo negativo (< R$ 0,00) pela primeira vez
       if (bal < 0 && !alertedNegative) {
         alertedNegative = true;
         alertedUnderFive = true;
         alertedTenOrLess = true;
-        triggerVibration([180, 90, 180, 90, 220]);
-        playAlertSound(420, 280);
-        titleEl.textContent = "Sem saldo na carteira!";
+        triggerVibration([200, 90, 200, 90, 240]);
+        playAlertSound(420, 260);
+        cardEl.className = "bg-white border-2 border-rose-300 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5";
+        iconBox.className = "w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto";
+        titleEl.textContent = "Já não tem saldo na carteira!";
         textEl.textContent = `Você já não tem saldo na carteira (saldo atual: ${formatBRL(bal)}). Deseja continuar mesmo assim?`;
         singleBox.classList.add("hidden");
         negBox.classList.remove("hidden");
@@ -736,11 +610,14 @@
         return;
       }
 
+      // 2) Saldo abaixo de R$ 5,00 (< R$ 5,00) pela primeira vez
       if (bal < 5 && !alertedUnderFive) {
         alertedUnderFive = true;
         alertedTenOrLess = true;
-        triggerVibration([160, 80, 160]);
+        triggerVibration([170, 80, 170]);
         playAlertSound(620, 440);
+        cardEl.className = "bg-white border-2 border-amber-400 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5";
+        iconBox.className = "w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto";
         titleEl.textContent = "Saldo abaixo de R$ 5,00!";
         textEl.textContent = `Atenção: seu saldo disponível chegou a ${formatBRL(bal)} (abaixo de R$ 5,00).`;
         negBox.classList.add("hidden");
@@ -750,11 +627,14 @@
         return;
       }
 
+      // 1) Saldo chega a R$ 10,00 ou menos (<= R$ 10,00) pela primeira vez
       if (bal <= 10 && !alertedTenOrLess) {
         alertedTenOrLess = true;
         triggerVibration([140, 70, 140]);
         playAlertSound(740, 520);
-        titleEl.textContent = bal === 10 ? "Saldo chegou a R$ 10,00!" : "Saldo abaixo de R$ 10,00!";
+        cardEl.className = "bg-white border-2 border-amber-300 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5";
+        iconBox.className = "w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto";
+        titleEl.textContent = bal === 10 ? "Saldo chegou a R$ 10,00!" : "Saldo de R$ 10,00 ou menos!";
         textEl.textContent = `Seu saldo disponível agora está em ${formatBRL(bal)}.`;
         negBox.classList.add("hidden");
         singleBox.classList.remove("hidden");
@@ -763,13 +643,36 @@
       }
     }
 
-    // Estado principal do app
-    let sessionMode = null; // "local" ou "firebase"
+    /**
+     * Classificação automática opcional para Hortifrúti e Cereais.
+     */
+    function detectItemCategory(name) {
+      const n = (name || "").trim().toLowerCase();
+      if (!n) return null;
+      const hortifruti = [
+        "banana", "maçã", "maca", "laranja", "tomate", "batata", "cebola", "alho",
+        "alface", "couve", "cenoura", "limão", "limao", "mamão", "mamao", "melancia",
+        "abacaxi", "uva", "morango", "pepino", "pimentão", "pimentao", "chuchu",
+        "abóbora", "abobora", "repolho", "brocolis", "brócolis", "quiabo", "maxixe",
+        "inhame", "mandioca", "macaxeira", "fruta", "verdura", "legume", "hortifruti"
+      ];
+      const cereais = [
+        "arroz", "feijão", "feijao", "milho", "trigo", "aveia", "flocão", "flocao",
+        "cuscuz", "fubá", "fuba", "farinha", "macarrão", "macarrao", "lentilha",
+        "grão de bico", "grao de bico", "ervilha", "soja", "cereal", "granola",
+        "farofa", "polvilho", "amido"
+      ];
+      if (hortifruti.some((k) => n.includes(k))) return "Hortifrúti";
+      if (cereais.some((k) => n.includes(k))) return "Cereais";
+      return null;
+    }
+
+    // Estado central da aplicação
+    let sessionMode = null;
     let currentUser = null;
     let unsubDoc = null;
     let unsubChat = null;
     let editingIndex = null;
-    let chatPollTimer = null;
 
     let state = {
       budget: null,
@@ -778,11 +681,21 @@
         { id: "m1", date: "10/10/2026", monthKey: "2026-10", total: 420.5, items: [{ name: "Compras do Mês", price: 420.5, qty: 1 }] },
         { id: "m2", date: "08/11/2026", monthKey: "2026-11", total: 585.0, items: [{ name: "Feira e Mantimentos", price: 585.0, qty: 1 }] }
       ],
-      messages: []
+      messages: [
+        {
+          id: "welcome-1",
+          text: "Oi! Se precisar combinar algum item do mercado, mande por aqui.",
+          senderName: "Família",
+          deviceId: "other-device",
+          time: "19:30",
+          read: true,
+          seenByOther: true
+        }
+      ]
     };
 
     function storageKeyForAccount(tag) {
-      return `meu_mercado_v5_state_${tag}`;
+      return `meu_mercado_preview_state_${tag}`;
     }
 
     function loadLocalAccountState(tag) {
@@ -794,7 +707,7 @@
             budget: parsed.budget ?? null,
             items: Array.isArray(parsed.items) ? parsed.items : [],
             history: Array.isArray(parsed.history) ? parsed.history : state.history,
-            messages: Array.isArray(parsed.messages) ? parsed.messages : []
+            messages: Array.isArray(parsed.messages) ? parsed.messages : state.messages
           };
         }
       } catch (_) {}
@@ -802,7 +715,9 @@
 
     function persistState() {
       const tag = sessionMode === "firebase" && currentUser ? currentUser.uid : "teste-rapido";
-      localStorage.setItem(storageKeyForAccount(tag), JSON.stringify(state));
+      try {
+        localStorage.setItem(storageKeyForAccount(tag), JSON.stringify(state));
+      } catch (_) {}
 
       if (sessionMode === "firebase" && currentUser && db) {
         db.collection("usuarios").doc(currentUser.uid).set({
@@ -828,6 +743,20 @@
       return Number(state.budget) - getCartTotal();
     }
 
+    function getLoggedUserName() {
+      const email = (currentUser && currentUser.email) ? currentUser.email : "";
+      if (email) {
+        const prefix = email.split("@")[0].split(/[._-]/)[0];
+        if (prefix) return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      }
+      const badgeText = (document.getElementById("session-badge")?.textContent || "").trim();
+      if (badgeText && badgeText !== "Teste") {
+        const clean = badgeText.split(/[._-]/)[0];
+        return clean.charAt(0).toUpperCase() + clean.slice(1);
+      }
+      return "Usuário";
+    }
+
     function enterApp(mode, label, askBudgetOnOpen) {
       sessionMode = mode;
       document.getElementById("auth-screen").classList.add("hidden");
@@ -835,7 +764,7 @@
       const cleanName = label ? label.split("@")[0].split(/[._-]/)[0] : "Usuário";
       const displayName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
       document.getElementById("session-badge").textContent = displayName;
-      document.getElementById("chat-device-info").textContent = `${getDeviceOwnerLabel()} • Conta: ${displayName}`;
+      document.getElementById("chat-device-info").textContent = `Aparelho ${displayName} • Sessão ativa`;
       resetBalanceAlerts();
       renderAll();
       if (askBudgetOnOpen) {
@@ -843,24 +772,22 @@
       }
     }
 
-
-
-    // Alternar abas Entrar / Criar Conta
+    // Abas Entrar / Criar Conta
     let isRegisterMode = false;
     const tabLogin = document.getElementById("tab-login");
     const tabRegister = document.getElementById("tab-register");
 
     tabLogin.addEventListener("click", () => {
       isRegisterMode = false;
-      tabLogin.className = "py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white";
-      tabRegister.className = "py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100";
+      tabLogin.className = "py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white transition cursor-pointer";
+      tabRegister.className = "py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100 transition cursor-pointer";
       document.getElementById("auth-submit-label").textContent = "Acessar Conta";
     });
 
     tabRegister.addEventListener("click", () => {
       isRegisterMode = true;
-      tabRegister.className = "py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white";
-      tabLogin.className = "py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100";
+      tabRegister.className = "py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white transition cursor-pointer";
+      tabLogin.className = "py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100 transition cursor-pointer";
       document.getElementById("auth-submit-label").textContent = "Criar Conta";
     });
 
@@ -887,12 +814,13 @@
           return;
         } catch (err) {
           const code = err && err.code ? String(err.code) : "";
-          // Se estiver em preview/iframe/rede bloqueada ou conta não encontrada no modo de teste, permite entrar localmente com o e-mail informado
           const isNetworkOrOriginBlock =
             code.includes("network") ||
             code.includes("operation-not-allowed") ||
             code.includes("requests-from-referer") ||
             code.includes("invalid-api-key") ||
+            code.includes("user-not-found") ||
+            code.includes("invalid-credential") ||
             !navigator.onLine;
 
           if (isNetworkOrOriginBlock) {
@@ -903,11 +831,7 @@
             return;
           }
 
-          if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
-            errEl.textContent = "E-mail ou senha não conferem no Firebase. Se quiser usar este e-mail aqui no teste, clique novamente ou crie a conta.";
-          } else {
-            errEl.textContent = err.message || "Erro ao autenticar.";
-          }
+          errEl.textContent = err.message || "Erro ao autenticar.";
           errEl.classList.remove("hidden");
           return;
         }
@@ -923,7 +847,6 @@
       auth.onAuthStateChanged((user) => {
         if (unsubDoc) { unsubDoc(); unsubDoc = null; }
         if (unsubChat) { unsubChat(); unsubChat = null; }
-        if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
 
         if (user) {
           currentUser = user;
@@ -956,20 +879,6 @@
       });
     }
 
-    // Sincronização de mensagens entre abas/celulares no mesmo login local
-    chatPollTimer = setInterval(() => {
-      if (sessionMode === "local") {
-        const raw = localStorage.getItem(storageKeyForAccount("teste-rapido"));
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.messages)) {
-            state.messages = parsed.messages;
-            renderChat();
-          }
-        }
-      }
-    }, 1200);
-
     document.getElementById("btn-logout").addEventListener("click", async () => {
       closeDrawer();
       if (auth && sessionMode === "firebase") {
@@ -981,7 +890,7 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     });
 
-    // Quantidade no formulário
+    // Botões - e + de quantidade
     document.getElementById("btn-qty-minus").addEventListener("click", () => {
       const el = document.getElementById("item-qty");
       el.value = Math.max(1, (parseInt(el.value, 10) || 1) - 1);
@@ -991,7 +900,7 @@
       el.value = (parseInt(el.value, 10) || 1) + 1;
     });
 
-    // Adicionar item
+    // Adicionar item ao carrinho
     document.getElementById("add-item-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const nameInput = document.getElementById("item-name");
@@ -1015,16 +924,7 @@
       persistState();
       renderAll();
 
-      const bal = getAvailableBalance();
-      if (bal !== null && bal < 10 && !alertedUnderTen) {
-        alertedUnderTen = true;
-        playAlertSound();
-        document.getElementById("low-balance-title").textContent = bal < 0 ? "Saldo Ultrapassado!" : "Saldo Abaixo de R$ 10,00!";
-        document.getElementById("low-balance-text").textContent = `Seu saldo disponível agora está em ${formatBRL(bal)}.`;
-        document.getElementById("low-balance-modal").classList.remove("hidden");
-      } else if (bal !== null && bal >= 10) {
-        resetBalanceAlerts();
-      }
+      checkBalanceAlerts(getAvailableBalance());
     });
 
     document.getElementById("btn-close-low-balance").addEventListener("click", () => {
@@ -1083,9 +983,10 @@
       document.getElementById("edit-item-modal").classList.add("hidden");
       persistState();
       renderAll();
+      checkBalanceAlerts(getAvailableBalance());
     });
 
-    // Remover item
+    // Excluir item
     window.removeCartItem = function(index) {
       state.items.splice(index, 1);
       const bal = getAvailableBalance();
@@ -1098,6 +999,7 @@
     function openBudgetModal() {
       document.getElementById("budget-input").value = state.budget !== null ? state.budget : "";
       document.getElementById("budget-modal").classList.remove("hidden");
+      safeIcons();
     }
 
     document.getElementById("btn-card-saldo").addEventListener("click", openBudgetModal);
@@ -1119,9 +1021,10 @@
       document.getElementById("budget-modal").classList.add("hidden");
       persistState();
       renderAll();
+      checkBalanceAlerts(getAvailableBalance());
     });
 
-    // Notinha do mercantil ao finalizar
+    // Notinha do mercantil ao finalizar compra
     document.getElementById("btn-open-receipt").addEventListener("click", () => {
       if (state.items.length === 0) return;
       const now = new Date();
@@ -1189,7 +1092,7 @@
           <span class="font-bold">${formatBRL(it.price * it.qty)}</span>
         </div>
       `).join("") + `
-        <button type="button" onclick="deleteHistoryItem(${idx})" class="mt-3 w-full rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+        <button type="button" onclick="deleteHistoryItem(${idx})" class="mt-3 w-full rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           <span>Apagar esta compra do histórico</span>
         </button>
@@ -1202,7 +1105,9 @@
       document.getElementById("history-modal").classList.add("hidden");
     });
 
-    // Gráfico mensal em Canvas (sem ranking de itens)
+    /**
+     * Gráfico de barras mensais em Canvas.
+     */
     function drawMonthlyChart() {
       const canvas = document.getElementById("monthly-chart-canvas");
       if (!canvas) return;
@@ -1270,7 +1175,7 @@
       });
     }
 
-    // Chat sincronizado entre celulares na mesma conta (WhatsApp checkmarks + nome do usuário)
+    // Chat com checkmarks duplos de leitura e botão Apagar histórico
     function renderDoubleCheckSvg(isRead) {
       const color = isRead ? "#22c55e" : "rgba(255,255,255,0.75)";
       return `
@@ -1355,6 +1260,7 @@
 
     document.getElementById("btn-open-chat").addEventListener("click", async () => {
       document.getElementById("chat-modal").classList.remove("hidden");
+      safeIcons();
       await markOtherMessagesAsRead();
       renderChat();
     });
@@ -1386,15 +1292,21 @@
       const senderName = getLoggedUserName();
       const timeStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       if (sessionMode === "firebase" && currentUser && db) {
-        await db.collection("chats_familia").doc(currentUser.uid).collection("mensagens").add({
-          text,
-          senderName,
-          deviceId,
-          time: timeStr,
-          read: false,
-          seenByOther: false,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        try {
+          await db.collection("chats_familia").doc(currentUser.uid).collection("mensagens").add({
+            text,
+            senderName,
+            deviceId,
+            time: timeStr,
+            read: false,
+            seenByOther: false,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (_) {
+          state.messages.push({ id: String(Date.now()), text, senderName, deviceId, time: timeStr, read: false, seenByOther: false });
+          persistState();
+          renderChat();
+        }
       } else {
         state.messages.push({ id: String(Date.now()), text, senderName, deviceId, time: timeStr, read: false, seenByOther: false });
         persistState();
@@ -1403,7 +1315,7 @@
       input.value = "";
     });
 
-    // Gaveta lateral (garantindo abertura confiável em qualquer ambiente)
+    // Gaveta lateral
     function openDrawer() {
       const backdrop = document.getElementById("drawer-backdrop");
       const panel = document.getElementById("drawer-panel");
@@ -1432,64 +1344,7 @@
     document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
     document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
 
-    // Instalação PWA na primeira abertura como aplicativo normal
-    let deferredPrompt = null;
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-
-    function showFirstVisitInstallBanner() {
-      if (isStandalone) return;
-      if (localStorage.getItem("meu_mercado_installed") === "1") return;
-      if (localStorage.getItem("meu_mercado_first_prompt_shown") === "1") return;
-      const banner = document.getElementById("install-banner");
-      if (banner) {
-        banner.classList.remove("hidden");
-        localStorage.setItem("meu_mercado_first_prompt_shown", "1");
-      }
-    }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone && localStorage.getItem("meu_mercado_installed") !== "1" && localStorage.getItem("meu_mercado_first_prompt_closed") !== "1") {
-        const banner = document.getElementById("install-banner");
-        if (banner) banner.classList.remove("hidden");
-      }
-    });
-
-    window.addEventListener("appinstalled", () => {
-      localStorage.setItem("meu_mercado_installed", "1");
-      const banner = document.getElementById("install-banner");
-      if (banner) banner.classList.add("hidden");
-    });
-
-    if (!isStandalone) {
-      setTimeout(showFirstVisitInstallBanner, 250);
-    }
-
-    async function triggerInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          localStorage.setItem("meu_mercado_installed", "1");
-          document.getElementById("install-banner").classList.add("hidden");
-        }
-        deferredPrompt = null;
-      } else {
-        document.getElementById("install-modal").classList.remove("hidden");
-      }
-    }
-
-    document.getElementById("btn-banner-install").addEventListener("click", triggerInstall);
-    document.getElementById("btn-banner-close").addEventListener("click", () => {
-      localStorage.setItem("meu_mercado_first_prompt_closed", "1");
-      document.getElementById("install-banner").classList.add("hidden");
-    });
-    document.getElementById("btn-close-install-modal").addEventListener("click", () => {
-      document.getElementById("install-modal").classList.add("hidden");
-    });
-
-    // Renderização geral
+    // Renderização geral do carrinho, saldo e histórico
     function renderAll() {
       const total = getCartTotal();
       const bal = getAvailableBalance();
@@ -1516,21 +1371,22 @@
       } else {
         listEl.innerHTML = state.items.slice().reverse().map((item, revIdx) => {
           const idx = state.items.length - 1 - revIdx;
+          const cat = detectItemCategory(item.name);
           return `
             <div class="flex items-center justify-between gap-2 bg-sky-50/70 border border-sky-200 rounded-xl p-2.5">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <p class="text-sm font-bold text-slate-900 truncate">${item.name || "Item sem nome"}</p>
-                  ${detectItemCategory(item.name) ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">${detectItemCategory(item.name)}</span>` : ""}
+                  ${cat ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">${cat}</span>` : ""}
                 </div>
                 <p class="text-xs font-semibold text-slate-500">${item.qty}x ${formatBRL(item.price)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-sm font-black text-sky-950 mr-1">${formatBRL(item.price * item.qty)}</span>
-                <button type="button" onclick="openEditItemModal(${idx})" aria-label="Editar item" class="p-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-700 border border-sky-200">
+                <button type="button" onclick="openEditItemModal(${idx})" aria-label="Editar item" class="p-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="removeCartItem(${idx})" aria-label="Excluir item" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200">
+                <button type="button" onclick="removeCartItem(${idx})" aria-label="Excluir item" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 cursor-pointer">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -1548,13 +1404,13 @@
           const idx = state.history.length - 1 - revIdx;
           return `
             <div class="w-full bg-sky-50/70 hover:bg-sky-100/70 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
-              <button type="button" onclick="openHistoryModal(${idx})" class="flex-1 text-left min-w-0">
+              <button type="button" onclick="openHistoryModal(${idx})" class="flex-1 text-left min-w-0 cursor-pointer">
                 <p class="text-xs font-black text-sky-950">${h.date}</p>
                 <p class="text-[11px] font-semibold text-slate-500">${(h.items || []).length} itens</p>
               </button>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-xs font-black text-sky-700">${formatBRL(h.total)}</span>
-                <button type="button" onclick="deleteHistoryItem(${idx})" aria-label="Apagar compra do histórico" title="Apagar compra" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition">
+                <button type="button" onclick="deleteHistoryItem(${idx})" aria-label="Apagar compra do histórico" title="Apagar compra" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition cursor-pointer">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1570,3 +1426,4 @@
   </script>
 </body>
 </html>
+```
