@@ -97,8 +97,7 @@
             <input id="auth-password" type="password" required placeholder="••••••••" class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-sky-600" />
           </div>
           <p id="auth-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center"></p>
-          <button id="btn-auth-submit" type="submit" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold py-3 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
+          <button id="btn-auth-submit" type="submit" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold py-3 rounded-xl shadow flex items-center justify-center gap-2 text-sm transition cursor-pointer">
             <span id="auth-submit-label">Acessar Conta</span>
           </button>
         </form>
@@ -112,7 +111,7 @@
     <!-- CABEÇALHO FIXO COM TOTAL CARRINHO E SALDO DISPONÍVEL -->
     <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-sky-200 shadow-sm">
       <div class="max-w-md mx-auto px-3.5 py-2.5 flex items-center justify-between">
-        <button id="btn-open-drawer" type="button" aria-label="Abrir menu" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 active:scale-95 transition">
+        <button id="btn-open-drawer" type="button" aria-label="Abrir menu" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 active:scale-95 transition cursor-pointer relative z-30">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
 
@@ -326,17 +325,27 @@
     </div>
   </div>
 
-  <!-- MODAL: ALERTA DE SALDO ABAIXO DE R$ 10,00 -->
+  <!-- MODAL: ALERTA DE SALDO / SEM SALDO NA CARTEIRA -->
   <div id="low-balance-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border-2 border-amber-300 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5">
-      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+    <div id="low-balance-card" class="bg-white border-2 border-amber-300 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5">
+      <div id="low-balance-icon-box" class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
         <i data-lucide="bell-ring" class="w-7 h-7"></i>
       </div>
       <h3 id="low-balance-title" class="text-base font-black text-sky-950">Saldo na Faixa de R$ 10,00!</h3>
       <p id="low-balance-text" class="text-xs font-semibold text-slate-600"></p>
-      <button id="btn-close-low-balance" type="button" class="w-full rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow">
-        Entendi
-      </button>
+      <div id="low-balance-actions-single">
+        <button id="btn-close-low-balance" type="button" class="w-full rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow cursor-pointer">
+          Entendi
+        </button>
+      </div>
+      <div id="low-balance-actions-negative" class="hidden grid grid-cols-2 gap-2.5">
+        <button id="btn-negative-no" type="button" class="rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 py-2.5 text-xs font-extrabold cursor-pointer">
+          Não (Desfazer)
+        </button>
+        <button id="btn-negative-yes" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 text-white py-2.5 text-xs font-extrabold shadow cursor-pointer">
+          Sim (Continuar)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -393,14 +402,20 @@
   <!-- MODAL: MENSAGENS ENTRE CELULARES NO MESMO LOGIN -->
   <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white border-2 border-sky-200 rounded-t-3xl sm:rounded-3xl w-full max-w-md h-[78vh] sm:h-[540px] shadow-2xl flex flex-col overflow-hidden">
-      <div class="p-3.5 bg-sky-50 border-b-2 border-sky-200 flex items-center justify-between">
-        <div>
+      <div class="p-3.5 bg-sky-50 border-b-2 border-sky-200 flex items-center justify-between gap-2">
+        <div class="min-w-0">
           <h3 class="text-sm font-black text-sky-950">Mensagens entre Celulares</h3>
-          <p id="chat-device-info" class="text-[11px] font-semibold text-sky-700"></p>
+          <p id="chat-device-info" class="text-[11px] font-semibold text-sky-700 truncate"></p>
         </div>
-        <button id="btn-close-chat" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-sky-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-clear-chat-history" type="button" title="Apagar histórico de mensagens" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-extrabold flex items-center gap-1 transition cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Apagar histórico</span>
+          </button>
+          <button id="btn-close-chat" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-sky-100 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
 
       <div id="chat-messages-box" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-sky-50/40"></div>
@@ -429,7 +444,14 @@
   </div>
 
   <script>
-    lucide.createIcons();
+    function safeIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      } catch (_) {}
+    }
+    safeIcons();
 
     // Gera ícones PNG válidos em canvas (192x192 e 512x512) caso ./icons/icon-192x192.png não carregue
     function createAppIconDataUrl(size) {
@@ -568,6 +590,35 @@
       console.warn("Firebase offline/indisponível no ambiente:", e);
     }
 
+    function getLoggedUserName() {
+      const email = (currentUser && currentUser.email) ? currentUser.email : "";
+      if (email) {
+        const prefix = email.split("@")[0].split(/[._-]/)[0];
+        if (prefix) return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      }
+      const badgeText = (document.getElementById("session-badge")?.textContent || "").trim();
+      if (badgeText && badgeText !== "Teste") {
+        const clean = badgeText.split(/[._-]/)[0];
+        return clean.charAt(0).toUpperCase() + clean.slice(1);
+      }
+      return "Usuário";
+    }
+
+    function getDeviceOwnerLabel() {
+      return `Aparelho ${getLoggedUserName()}`;
+    }
+
+    // Classificação automática opcional por categoria quando o usuário digita o nome do item
+    function detectItemCategory(name) {
+      const n = (name || "").trim().toLowerCase();
+      if (!n) return null;
+      const hortifruti = ["banana", "maçã", "maca", "laranja", "tomate", "batata", "cebola", "alho", "alface", "couve", "cenoura", "limão", "limao", "mamão", "mamao", "melancia", "abacaxi", "uva", "morango", "pepino", "pimentão", "pimentao", "chuchu", "abóbora", "abobora", "repolho", "brocolis", "brócolis", "quiabo", "maxixe", "inhame", "mandioca", "macaxeira", "fruta", "verdura", "legume", "hortifruti"];
+      const cereais = ["arroz", "feijão", "feijao", "milho", "trigo", "aveia", "flocão", "flocao", "cuscuz", "fubá", "fuba", "farinha", "macarrão", "macarrao", "lentilha", "grão de bico", "grao de bico", "ervilha", "soja", "cereal", "granola", "farofa", "polvilho", "amido"];
+      if (hortifruti.some((k) => n.includes(k))) return "Hortifrúti";
+      if (cereais.some((k) => n.includes(k))) return "Cereais";
+      return null;
+    }
+
     // Identificador único deste celular/navegador para troca de mensagens no mesmo login
     let deviceId = localStorage.getItem("meu_mercado_device_id");
     if (!deviceId) {
@@ -598,17 +649,47 @@
       applyFontScale();
     });
 
-    // Alerta sonoro suave usando Web Audio API quando o saldo entra na faixa de < R$ 10,00
-    let alertedUnderTen = false;
-    function playAlertSound() {
+    // Vibração e alerta sonoro quando o saldo atinge <= R$ 10, < R$ 5 ou fica negativo (< R$ 0)
+    let alertedTenOrLess = false;
+    let alertedUnderFive = false;
+    let alertedNegative = false;
+
+    function resetBalanceAlerts() {
+      alertedTenOrLess = false;
+      alertedUnderFive = false;
+      alertedNegative = false;
+    }
+
+    function triggerVibration(pattern) {
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(pattern);
+        }
+      } catch (_) {}
+      try {
+        const card = document.getElementById("low-balance-card");
+        if (card) {
+          card.animate([
+            { transform: "translateX(0px)" },
+            { transform: "translateX(-6px)" },
+            { transform: "translateX(6px)" },
+            { transform: "translateX(-4px)" },
+            { transform: "translateX(4px)" },
+            { transform: "translateX(0px)" }
+          ], { duration: 280, iterations: 2 });
+        }
+      } catch (_) {}
+    }
+
+    function playAlertSound(freqA = 740, freqB = 520) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(740, ctx.currentTime);
-        osc.frequency.setValueAtTime(520, ctx.currentTime + 0.14);
+        osc.frequency.setValueAtTime(freqA, ctx.currentTime);
+        osc.frequency.setValueAtTime(freqB, ctx.currentTime + 0.14);
         gain.gain.setValueAtTime(0.18, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
         osc.connect(gain);
@@ -616,6 +697,70 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.36);
       } catch (_) {}
+    }
+
+    function checkBalanceAlerts(bal) {
+      if (bal === null || bal === undefined) {
+        resetBalanceAlerts();
+        return;
+      }
+
+      if (bal > 10) {
+        resetBalanceAlerts();
+        return;
+      }
+      if (bal >= 5) {
+        alertedUnderFive = false;
+        alertedNegative = false;
+      } else if (bal >= 0) {
+        alertedNegative = false;
+      }
+
+      const singleBox = document.getElementById("low-balance-actions-single");
+      const negBox = document.getElementById("low-balance-actions-negative");
+      const titleEl = document.getElementById("low-balance-title");
+      const textEl = document.getElementById("low-balance-text");
+
+      if (bal < 0 && !alertedNegative) {
+        alertedNegative = true;
+        alertedUnderFive = true;
+        alertedTenOrLess = true;
+        triggerVibration([180, 90, 180, 90, 220]);
+        playAlertSound(420, 280);
+        titleEl.textContent = "Sem saldo na carteira!";
+        textEl.textContent = `Você já não tem saldo na carteira (saldo atual: ${formatBRL(bal)}). Deseja continuar mesmo assim?`;
+        singleBox.classList.add("hidden");
+        negBox.classList.remove("hidden");
+        document.getElementById("low-balance-modal").classList.remove("hidden");
+        safeIcons();
+        return;
+      }
+
+      if (bal < 5 && !alertedUnderFive) {
+        alertedUnderFive = true;
+        alertedTenOrLess = true;
+        triggerVibration([160, 80, 160]);
+        playAlertSound(620, 440);
+        titleEl.textContent = "Saldo abaixo de R$ 5,00!";
+        textEl.textContent = `Atenção: seu saldo disponível chegou a ${formatBRL(bal)} (abaixo de R$ 5,00).`;
+        negBox.classList.add("hidden");
+        singleBox.classList.remove("hidden");
+        document.getElementById("low-balance-modal").classList.remove("hidden");
+        safeIcons();
+        return;
+      }
+
+      if (bal <= 10 && !alertedTenOrLess) {
+        alertedTenOrLess = true;
+        triggerVibration([140, 70, 140]);
+        playAlertSound(740, 520);
+        titleEl.textContent = bal === 10 ? "Saldo chegou a R$ 10,00!" : "Saldo abaixo de R$ 10,00!";
+        textEl.textContent = `Seu saldo disponível agora está em ${formatBRL(bal)}.`;
+        negBox.classList.add("hidden");
+        singleBox.classList.remove("hidden");
+        document.getElementById("low-balance-modal").classList.remove("hidden");
+        safeIcons();
+      }
     }
 
     // Estado principal do app
@@ -687,9 +832,11 @@
       sessionMode = mode;
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("main-app").classList.remove("hidden");
-      document.getElementById("session-badge").textContent = label;
-      document.getElementById("chat-device-info").textContent = `Aparelho: ${deviceId} • Conta: ${label}`;
-      alertedUnderTen = false;
+      const cleanName = label ? label.split("@")[0].split(/[._-]/)[0] : "Usuário";
+      const displayName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+      document.getElementById("session-badge").textContent = displayName;
+      document.getElementById("chat-device-info").textContent = `${getDeviceOwnerLabel()} • Conta: ${displayName}`;
+      resetBalanceAlerts();
       renderAll();
       if (askBudgetOnOpen) {
         openBudgetModal();
@@ -724,22 +871,52 @@
       const errEl = document.getElementById("auth-error");
       errEl.classList.add("hidden");
 
-      if (!auth) {
-        errEl.textContent = "Serviço de autenticação indisponível no momento. Tente novamente.";
+      if (!email) {
+        errEl.textContent = "Digite seu e-mail para entrar.";
         errEl.classList.remove("hidden");
         return;
       }
 
-      try {
-        if (isRegisterMode) {
-          await auth.createUserWithEmailAndPassword(email, password);
-        } else {
-          await auth.signInWithEmailAndPassword(email, password);
+      if (auth) {
+        try {
+          if (isRegisterMode) {
+            await auth.createUserWithEmailAndPassword(email, password);
+          } else {
+            await auth.signInWithEmailAndPassword(email, password);
+          }
+          return;
+        } catch (err) {
+          const code = err && err.code ? String(err.code) : "";
+          // Se estiver em preview/iframe/rede bloqueada ou conta não encontrada no modo de teste, permite entrar localmente com o e-mail informado
+          const isNetworkOrOriginBlock =
+            code.includes("network") ||
+            code.includes("operation-not-allowed") ||
+            code.includes("requests-from-referer") ||
+            code.includes("invalid-api-key") ||
+            !navigator.onLine;
+
+          if (isNetworkOrOriginBlock) {
+            const localUid = "email_" + btoa(unescape(encodeURIComponent(email.toLowerCase()))).replace(/=/g, "");
+            currentUser = { email, uid: localUid };
+            loadLocalAccountState(localUid);
+            enterApp("local", email.split("@")[0], true);
+            return;
+          }
+
+          if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
+            errEl.textContent = "E-mail ou senha não conferem no Firebase. Se quiser usar este e-mail aqui no teste, clique novamente ou crie a conta.";
+          } else {
+            errEl.textContent = err.message || "Erro ao autenticar.";
+          }
+          errEl.classList.remove("hidden");
+          return;
         }
-      } catch (err) {
-        errEl.textContent = err.message || "Erro ao autenticar.";
-        errEl.classList.remove("hidden");
       }
+
+      const fallbackUid = "email_" + btoa(unescape(encodeURIComponent(email.toLowerCase()))).replace(/=/g, "");
+      currentUser = { email, uid: fallbackUid };
+      loadLocalAccountState(fallbackUid);
+      enterApp("local", email.split("@")[0], true);
     });
 
     if (auth) {
@@ -769,6 +946,9 @@
               .orderBy("createdAt", "asc")
               .onSnapshot((snap) => {
                 state.messages = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                if (!document.getElementById("chat-modal").classList.contains("hidden")) {
+                  markOtherMessagesAsRead();
+                }
                 renderChat();
               });
           }
@@ -843,11 +1023,30 @@
         document.getElementById("low-balance-text").textContent = `Seu saldo disponível agora está em ${formatBRL(bal)}.`;
         document.getElementById("low-balance-modal").classList.remove("hidden");
       } else if (bal !== null && bal >= 10) {
-        alertedUnderTen = false;
+        resetBalanceAlerts();
       }
     });
 
     document.getElementById("btn-close-low-balance").addEventListener("click", () => {
+      document.getElementById("low-balance-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-negative-yes").addEventListener("click", () => {
+      document.getElementById("low-balance-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-negative-no").addEventListener("click", () => {
+      if (state.items.length > 0) {
+        state.items.pop();
+        persistState();
+        renderAll();
+      }
+      resetBalanceAlerts();
+      const currentBal = getAvailableBalance();
+      if (currentBal !== null) {
+        if (currentBal <= 10) alertedTenOrLess = true;
+        if (currentBal < 5) alertedUnderFive = true;
+      }
       document.getElementById("low-balance-modal").classList.add("hidden");
     });
 
@@ -890,7 +1089,7 @@
     window.removeCartItem = function(index) {
       state.items.splice(index, 1);
       const bal = getAvailableBalance();
-      if (bal === null || bal >= 10) alertedUnderTen = false;
+      if (bal === null || bal > 10) resetBalanceAlerts();
       persistState();
       renderAll();
     };
@@ -908,7 +1107,7 @@
     });
     document.getElementById("btn-cancel-budget").addEventListener("click", () => {
       state.budget = null;
-      alertedUnderTen = false;
+      resetBalanceAlerts();
       document.getElementById("budget-modal").classList.add("hidden");
       persistState();
       renderAll();
@@ -916,7 +1115,7 @@
     document.getElementById("btn-save-budget").addEventListener("click", () => {
       const val = parseFloat(document.getElementById("budget-input").value);
       state.budget = !isNaN(val) && val > 0 ? val : null;
-      alertedUnderTen = false;
+      resetBalanceAlerts();
       document.getElementById("budget-modal").classList.add("hidden");
       persistState();
       renderAll();
@@ -964,13 +1163,21 @@
         items: state.items.map((x) => ({ ...x }))
       });
       state.items = [];
-      alertedUnderTen = false;
+      resetBalanceAlerts();
       document.getElementById("receipt-modal").classList.add("hidden");
       persistState();
       renderAll();
     });
 
-    // Histórico modal
+    // Histórico modal + apagar compra
+    window.deleteHistoryItem = function(idx) {
+      if (!state.history[idx]) return;
+      state.history.splice(idx, 1);
+      document.getElementById("history-modal").classList.add("hidden");
+      persistState();
+      renderAll();
+    };
+
     window.openHistoryModal = function(idx) {
       const h = state.history[idx];
       if (!h) return;
@@ -981,8 +1188,14 @@
           <span>${it.qty}x ${it.name || "Item sem nome"}</span>
           <span class="font-bold">${formatBRL(it.price * it.qty)}</span>
         </div>
-      `).join("");
+      `).join("") + `
+        <button type="button" onclick="deleteHistoryItem(${idx})" class="mt-3 w-full rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Apagar esta compra do histórico</span>
+        </button>
+      `;
       document.getElementById("history-modal").classList.remove("hidden");
+      safeIcons();
     };
 
     document.getElementById("btn-close-history-modal").addEventListener("click", () => {
@@ -1057,7 +1270,17 @@
       });
     }
 
-    // Chat sincronizado entre celulares
+    // Chat sincronizado entre celulares na mesma conta (WhatsApp checkmarks + nome do usuário)
+    function renderDoubleCheckSvg(isRead) {
+      const color = isRead ? "#22c55e" : "rgba(255,255,255,0.75)";
+      return `
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="none" xmlns="http://www.w3.org/2000/svg" class="inline-block align-middle ml-1 shrink-0" aria-label="${isRead ? "Visualizada" : "Enviada"}">
+          <path d="M1.2 5.8L4.1 8.7L9.8 2.2" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.8 5.8L8.7 8.7L14.4 2.2" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
     function renderChat() {
       const box = document.getElementById("chat-messages-box");
       const dot = document.getElementById("chat-unread-dot");
@@ -1070,21 +1293,29 @@
       }
 
       let unreadFromOther = 0;
+      const chatOpen = !document.getElementById("chat-modal").classList.contains("hidden");
+
       box.innerHTML = state.messages.map((m) => {
         const mine = m.deviceId === deviceId;
+        const senderName = m.senderName || getLoggedUserName();
         if (!mine && !m.read) unreadFromOther++;
+        const isVisualized = Boolean(m.read || m.seenByOther);
+
         return `
           <div class="flex flex-col ${mine ? "items-end" : "items-start"}">
-            <span class="text-[10px] font-bold text-slate-400 px-1">${mine ? "Este celular" : m.deviceId}</span>
+            <span class="text-[11px] font-extrabold text-sky-900 px-1 mb-0.5">${senderName}</span>
             <div class="max-w-[82%] rounded-2xl px-3 py-2 text-xs font-semibold shadow-xs ${mine ? "bg-sky-600 text-white" : "bg-white border border-sky-200 text-slate-900"}">
-              <p>${m.text}</p>
-              <span class="block text-[9px] opacity-80 mt-0.5 text-right">${m.time || ""}</span>
+              <p class="leading-relaxed">${m.text}</p>
+              <span class="flex items-center justify-end gap-0.5 text-[9px] opacity-90 mt-1 text-right">
+                <span>${m.time || ""}</span>
+                ${mine ? renderDoubleCheckSvg(isVisualized) : ""}
+              </span>
             </div>
           </div>
         `;
       }).join("");
 
-      if (unreadFromOther > 0 && document.getElementById("chat-modal").classList.contains("hidden")) {
+      if (unreadFromOther > 0 && !chatOpen) {
         dot.textContent = unreadFromOther;
         dot.classList.remove("hidden");
       } else {
@@ -1093,15 +1324,57 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById("btn-open-chat").addEventListener("click", () => {
-      state.messages = state.messages.map((m) => (m.deviceId !== deviceId ? { ...m, read: true } : m));
-      persistState();
-      renderChat();
+    async function markOtherMessagesAsRead() {
+      let changed = false;
+      state.messages = state.messages.map((m) => {
+        if (m.deviceId !== deviceId && !m.read) {
+          changed = true;
+          return { ...m, read: true, seenByOther: true };
+        }
+        return m;
+      });
+      if (changed) {
+        persistState();
+      }
+      if (sessionMode === "firebase" && currentUser && db) {
+        try {
+          const snap = await db.collection("chats_familia").doc(currentUser.uid).collection("mensagens").get();
+          const batch = db.batch();
+          let hasBatch = false;
+          snap.forEach((doc) => {
+            const data = doc.data();
+            if (data.deviceId !== deviceId && !data.read) {
+              batch.update(doc.ref, { read: true, seenByOther: true });
+              hasBatch = true;
+            }
+          });
+          if (hasBatch) await batch.commit();
+        } catch (_) {}
+      }
+    }
+
+    document.getElementById("btn-open-chat").addEventListener("click", async () => {
       document.getElementById("chat-modal").classList.remove("hidden");
+      await markOtherMessagesAsRead();
+      renderChat();
     });
 
     document.getElementById("btn-close-chat").addEventListener("click", () => {
       document.getElementById("chat-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-clear-chat-history").addEventListener("click", async () => {
+      state.messages = [];
+      persistState();
+      if (sessionMode === "firebase" && currentUser && db) {
+        try {
+          const snap = await db.collection("chats_familia").doc(currentUser.uid).collection("mensagens").get();
+          const batch = db.batch();
+          snap.forEach((doc) => batch.delete(doc.ref));
+          await batch.commit();
+        } catch (_) {}
+      }
+      renderChat();
     });
 
     document.getElementById("chat-form").addEventListener("submit", async (e) => {
@@ -1110,37 +1383,49 @@
       const text = input.value.trim();
       if (!text) return;
 
+      const senderName = getLoggedUserName();
       const timeStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       if (sessionMode === "firebase" && currentUser && db) {
         await db.collection("chats_familia").doc(currentUser.uid).collection("mensagens").add({
           text,
+          senderName,
           deviceId,
           time: timeStr,
           read: false,
+          seenByOther: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } else {
-        state.messages.push({ id: String(Date.now()), text, deviceId, time: timeStr, read: false });
+        state.messages.push({ id: String(Date.now()), text, senderName, deviceId, time: timeStr, read: false, seenByOther: false });
         persistState();
         renderChat();
       }
       input.value = "";
     });
 
-    // Gaveta lateral
+    // Gaveta lateral (garantindo abertura confiável em qualquer ambiente)
     function openDrawer() {
+      const backdrop = document.getElementById("drawer-backdrop");
+      const panel = document.getElementById("drawer-panel");
+      if (!backdrop || !panel) return;
       drawMonthlyChart();
-      document.getElementById("drawer-backdrop").classList.remove("hidden");
-      setTimeout(() => {
-        document.getElementById("drawer-panel").classList.remove("-translate-x-full");
-      }, 10);
+      safeIcons();
+      backdrop.classList.remove("hidden");
+      backdrop.style.display = "block";
+      panel.style.transform = "translateX(0px)";
+      panel.classList.remove("-translate-x-full");
     }
 
     function closeDrawer() {
-      document.getElementById("drawer-panel").classList.add("-translate-x-full");
+      const backdrop = document.getElementById("drawer-backdrop");
+      const panel = document.getElementById("drawer-panel");
+      if (!backdrop || !panel) return;
+      panel.style.transform = "translateX(-100%)";
+      panel.classList.add("-translate-x-full");
       setTimeout(() => {
-        document.getElementById("drawer-backdrop").classList.add("hidden");
-      }, 250);
+        backdrop.classList.add("hidden");
+        backdrop.style.display = "";
+      }, 200);
     }
 
     document.getElementById("btn-open-drawer").addEventListener("click", openDrawer);
@@ -1234,7 +1519,10 @@
           return `
             <div class="flex items-center justify-between gap-2 bg-sky-50/70 border border-sky-200 rounded-xl p-2.5">
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-bold text-slate-900 truncate">${item.name || "Item sem nome"}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-sm font-bold text-slate-900 truncate">${item.name || "Item sem nome"}</p>
+                  ${detectItemCategory(item.name) ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">${detectItemCategory(item.name)}</span>` : ""}
+                </div>
                 <p class="text-xs font-semibold text-slate-500">${item.qty}x ${formatBRL(item.price)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -1259,20 +1547,25 @@
         histEl.innerHTML = state.history.slice().reverse().map((h, revIdx) => {
           const idx = state.history.length - 1 - revIdx;
           return `
-            <button type="button" onclick="openHistoryModal(${idx})" class="w-full text-left bg-sky-50/70 hover:bg-sky-100/70 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between transition">
-              <div>
+            <div class="w-full bg-sky-50/70 hover:bg-sky-100/70 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
+              <button type="button" onclick="openHistoryModal(${idx})" class="flex-1 text-left min-w-0">
                 <p class="text-xs font-black text-sky-950">${h.date}</p>
                 <p class="text-[11px] font-semibold text-slate-500">${(h.items || []).length} itens</p>
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs font-black text-sky-700">${formatBRL(h.total)}</span>
+                <button type="button" onclick="deleteHistoryItem(${idx})" aria-label="Apagar compra do histórico" title="Apagar compra" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
-              <span class="text-xs font-black text-sky-700">${formatBRL(h.total)}</span>
-            </button>
+            </div>
           `;
         }).join("");
       }
 
       drawMonthlyChart();
       renderChat();
-      lucide.createIcons();
+      safeIcons();
     }
   </script>
 </body>
