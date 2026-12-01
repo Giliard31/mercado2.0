@@ -54,23 +54,22 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- BANNER DE INSTALAÇÃO NA ABERTURA -->
-  <div id="install-banner" class="hidden fixed bottom-20 left-3 right-3 z-40 max-w-md mx-auto glass-blue rounded-2xl p-3.5 shadow-2xl border-2 border-sky-400">
+  <!-- BANNER DE INSTALAÇÃO NO TOPO NA PRIMEIRA ABERTURA -->
+  <div id="install-banner" class="hidden fixed top-3 left-3 right-3 z-50 max-w-md mx-auto bg-white rounded-2xl p-4 shadow-2xl border-2 border-sky-500">
     <div class="flex items-center gap-3">
-      <img src="./icons/icon-192x192.png" alt="Ícone Meu Mercado" class="w-12 h-12 rounded-xl shadow shrink-0" />
+      <img id="banner-app-icon" src="./icons/icon-192x192.png" alt="Ícone Meu Mercado" class="w-12 h-12 rounded-xl shadow shrink-0 bg-sky-600" />
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-extrabold text-sky-950 leading-tight">Instalar Meu Mercado 2.0</p>
-        <p class="text-xs text-sky-700 mt-0.5">Instale agora e abra direto pela tela ou gaveta de apps.</p>
+        <p class="text-sm font-black text-sky-950 leading-tight">Instalar esse aplicativo</p>
+        <p class="text-xs text-slate-600 mt-0.5">Adicione o Meu Mercado 2.0 na tela inicial do seu celular.</p>
       </div>
-      <div class="flex flex-col gap-1.5 shrink-0">
-        <button id="btn-banner-install" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
-          Instalar
-        </button>
-        <button id="btn-banner-close" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700">
-          Depois
-        </button>
-      </div>
+      <button id="btn-banner-close" type="button" aria-label="Fechar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
     </div>
+    <button id="btn-banner-install" type="button" class="mt-3 w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-black py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+      <i data-lucide="download" class="w-5 h-5"></i>
+      <span>INSTALAR ESSE APLICATIVO</span>
+    </button>
   </div>
 
   <!-- TELA DE ENTRADA -->
@@ -82,21 +81,9 @@
         <p class="text-sm text-slate-600 mt-1">Controle simples de compras, saldo e histórico mensal</p>
       </div>
 
-      <div class="space-y-2.5">
-        <button id="btn-quick-test" type="button" class="w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-base transition">
-          <i data-lucide="play-circle" class="w-5 h-5"></i>
-          <span>Entrar Agora (Teste Rápido)</span>
-        </button>
-
-        <button id="btn-header-install-auth" type="button" class="hidden w-full bg-sky-50 hover:bg-sky-100 text-sky-800 border-2 border-sky-200 font-bold py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-sm transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Instalar Aplicativo no Celular</span>
-        </button>
-      </div>
-
-      <div class="border-t border-sky-100 pt-4">
+      <div class="pt-1">
         <div class="grid grid-cols-2 gap-2 bg-sky-50 p-1 rounded-xl mb-3 border border-sky-200">
-          <button id="tab-login" type="button" class="py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white">Entrar (Firebase)</button>
+          <button id="tab-login" type="button" class="py-2 text-xs font-extrabold rounded-lg bg-sky-600 text-white">Entrar</button>
           <button id="tab-register" type="button" class="py-2 text-xs font-extrabold rounded-lg text-sky-800 hover:bg-sky-100">Criar Conta</button>
         </div>
 
@@ -444,6 +431,117 @@
   <script>
     lucide.createIcons();
 
+    // Gera ícones PNG válidos em canvas (192x192 e 512x512) caso ./icons/icon-192x192.png não carregue
+    function createAppIconDataUrl(size) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#0284c7");
+      grad.addColorStop(1, "#0369a1");
+      ctx.fillStyle = grad;
+      const r = size * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = size * 0.065;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(size * 0.22, size * 0.30);
+      ctx.lineTo(size * 0.31, size * 0.30);
+      ctx.lineTo(size * 0.38, size * 0.60);
+      ctx.lineTo(size * 0.72, size * 0.60);
+      ctx.lineTo(size * 0.78, size * 0.38);
+      ctx.lineTo(size * 0.34, size * 0.38);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(size * 0.42, size * 0.72, size * 0.055, 0, Math.PI * 2);
+      ctx.arc(size * 0.68, size * 0.72, size * 0.055, 0, Math.PI * 2);
+      ctx.fill();
+      return c.toDataURL("image/png");
+    }
+
+    const fallbackIcon192 = createAppIconDataUrl(192);
+    const fallbackIcon512 = createAppIconDataUrl(512);
+
+    // Substitui qualquer imagem de ícone quebrada pelo ícone PNG gerado
+    document.querySelectorAll('img[src*="icon-192x192.png"]').forEach((img) => {
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = fallbackIcon192;
+      };
+    });
+
+    // Verifica se manifest.json e os ícones existem; se não existirem, injeta manifest válido para o Chrome habilitar a instalação
+    (async function ensureInstallableManifest() {
+      let needsDynamicManifest = false;
+      try {
+        const res = await fetch("./manifest.json", { cache: "no-store" });
+        if (!res.ok) {
+          needsDynamicManifest = true;
+        } else {
+          const mf = await res.json();
+          if (!mf.icons || !mf.icons.length) {
+            needsDynamicManifest = true;
+          } else {
+            const iconRes = await fetch(mf.icons[0].src, { cache: "no-store" });
+            if (!iconRes.ok) needsDynamicManifest = true;
+          }
+        }
+      } catch (_) {
+        needsDynamicManifest = true;
+      }
+
+      if (needsDynamicManifest) {
+        const startUrl = window.location.href.split("#")[0];
+        const scopeUrl = startUrl.substring(0, startUrl.lastIndexOf("/") + 1);
+        const manifestObj = {
+          name: "Meu Mercado 2.0",
+          short_name: "Mercado 2.0",
+          description: "Controle simples de compras, saldo e histórico mensal",
+          start_url: startUrl,
+          scope: scopeUrl,
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#f8fafc",
+          theme_color: "#0284c7",
+          icons: [
+            { src: fallbackIcon192, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: fallbackIcon512, sizes: "512x512", type: "image/png", purpose: "any" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        let linkEl = document.querySelector('link[rel="manifest"]');
+        if (!linkEl) {
+          linkEl = document.createElement("link");
+          linkEl.rel = "manifest";
+          document.head.appendChild(linkEl);
+        }
+        linkEl.href = manifestUrl;
+
+        const faviconEl = document.querySelector('link[rel="icon"]');
+        if (faviconEl) faviconEl.href = fallbackIcon192;
+        const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
+        if (appleIconEl) appleIconEl.href = fallbackIcon192;
+      }
+    })();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -598,12 +696,7 @@
       }
     }
 
-    // Botão de teste rápido sem bloqueios
-    document.getElementById("btn-quick-test").addEventListener("click", () => {
-      currentUser = { uid: "teste-rapido", email: "teste@local" };
-      loadLocalAccountState("teste-rapido");
-      enterApp("local", "Teste Rápido", true);
-    });
+
 
     // Alternar abas Entrar / Criar Conta
     let isRegisterMode = false;
@@ -632,7 +725,7 @@
       errEl.classList.add("hidden");
 
       if (!auth) {
-        errEl.textContent = "Firebase não disponível no momento. Use 'Entrar Agora (Teste Rápido)'.";
+        errEl.textContent = "Serviço de autenticação indisponível no momento. Tente novamente.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1061,28 +1154,31 @@
     function showFirstVisitInstallBanner() {
       if (isStandalone) return;
       if (localStorage.getItem("meu_mercado_installed") === "1") return;
-      if (localStorage.getItem("meu_mercado_install_dismissed") === "1") return;
+      if (localStorage.getItem("meu_mercado_first_prompt_shown") === "1") return;
       const banner = document.getElementById("install-banner");
-      if (banner) banner.classList.remove("hidden");
+      if (banner) {
+        banner.classList.remove("hidden");
+        localStorage.setItem("meu_mercado_first_prompt_shown", "1");
+      }
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById("btn-header-install-auth").classList.remove("hidden");
-      showFirstVisitInstallBanner();
+      if (!isStandalone && localStorage.getItem("meu_mercado_installed") !== "1" && localStorage.getItem("meu_mercado_first_prompt_closed") !== "1") {
+        const banner = document.getElementById("install-banner");
+        if (banner) banner.classList.remove("hidden");
+      }
     });
 
     window.addEventListener("appinstalled", () => {
       localStorage.setItem("meu_mercado_installed", "1");
-      document.getElementById("install-banner").classList.add("hidden");
-      document.getElementById("btn-header-install-auth").classList.add("hidden");
+      const banner = document.getElementById("install-banner");
+      if (banner) banner.classList.add("hidden");
     });
 
     if (!isStandalone) {
-      window.addEventListener("DOMContentLoaded", () => {
-        setTimeout(showFirstVisitInstallBanner, 400);
-      });
+      setTimeout(showFirstVisitInstallBanner, 250);
     }
 
     async function triggerInstall() {
@@ -1092,7 +1188,6 @@
         if (choice && choice.outcome === "accepted") {
           localStorage.setItem("meu_mercado_installed", "1");
           document.getElementById("install-banner").classList.add("hidden");
-          document.getElementById("btn-header-install-auth").classList.add("hidden");
         }
         deferredPrompt = null;
       } else {
@@ -1101,9 +1196,8 @@
     }
 
     document.getElementById("btn-banner-install").addEventListener("click", triggerInstall);
-    document.getElementById("btn-header-install-auth").addEventListener("click", triggerInstall);
     document.getElementById("btn-banner-close").addEventListener("click", () => {
-      localStorage.setItem("meu_mercado_install_dismissed", "1");
+      localStorage.setItem("meu_mercado_first_prompt_closed", "1");
       document.getElementById("install-banner").classList.add("hidden");
     });
     document.getElementById("btn-close-install-modal").addEventListener("click", () => {
