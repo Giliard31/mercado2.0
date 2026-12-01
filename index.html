@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -44,23 +45,17 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
-    .glass-blue {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(224, 242, 254, 0.88));
-      backdrop-filter: blur(12px);
-      border: 1.5px solid #bae6fd;
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- BANNER DE INSTALAÇÃO NO TOPO NA PRIMEIRA ABERTURA -->
+  <!-- BANNER DE INSTALAÇÃO DIRETA NO TOPO NA PRIMEIRA ABERTURA -->
   <div id="install-banner" class="hidden fixed top-3 left-3 right-3 z-50 max-w-md mx-auto bg-white rounded-2xl p-4 shadow-2xl border-2 border-sky-500">
     <div class="flex items-center gap-3">
       <img id="banner-app-icon" src="./icons/icon-192x192.png" alt="Ícone Meu Mercado" class="w-12 h-12 rounded-xl shadow shrink-0 bg-sky-600" />
       <div class="flex-1 min-w-0">
         <p class="text-sm font-black text-sky-950 leading-tight">Instalar esse aplicativo</p>
-        <p class="text-xs text-slate-600 mt-0.5">Adicione o Meu Mercado 2.0 na tela inicial do seu celular.</p>
+        <p id="install-status-text" class="text-xs text-slate-600 mt-0.5">Toque no botão abaixo para instalar direto no aparelho.</p>
       </div>
       <button id="btn-banner-close" type="button" aria-label="Fechar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -68,7 +63,7 @@
     </div>
     <button id="btn-banner-install" type="button" class="mt-3 w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-black py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
       <i data-lucide="download" class="w-5 h-5"></i>
-      <span>INSTALAR ESSE APLICATIVO</span>
+      <span id="btn-banner-install-label">INSTALAR ESSE APLICATIVO</span>
     </button>
   </div>
 
@@ -429,20 +424,6 @@
     </div>
   </div>
 
-  <!-- MODAL: GUIA DE INSTALAÇÃO -->
-  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border-2 border-sky-200 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-3.5">
-      <img src="./icons/icon-192x192.png" alt="Ícone" class="w-16 h-16 rounded-2xl mx-auto shadow" />
-      <h3 class="text-base font-black text-sky-950">Instalar na Área de Trabalho e Gaveta</h3>
-      <p class="text-xs font-medium text-slate-600 leading-relaxed">
-        No navegador do celular, toque no menu de opções (<b>⋮</b> ou <b>Compartilhar</b>) e escolha <b>"Instalar aplicativo"</b> ou <b>"Adicionar à tela inicial"</b>. O ícone aparecerá na área de trabalho e na gaveta de aplicativos.
-      </p>
-      <button id="btn-close-install-modal" type="button" class="w-full rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-extrabold text-white shadow">
-        Entendi
-      </button>
-    </div>
-  </div>
-
   <script>
     function safeIcons() {
       try {
@@ -453,7 +434,7 @@
     }
     safeIcons();
 
-    // Gera ícones PNG válidos em canvas (192x192 e 512x512) caso ./icons/icon-192x192.png não carregue
+    // Gera ícones PNG válidos em canvas (192x192 e 512x512) para instalação PWA sem dependência de arquivo externo
     function createAppIconDataUrl(size) {
       const c = document.createElement("canvas");
       c.width = size;
@@ -501,7 +482,6 @@
     const fallbackIcon192 = createAppIconDataUrl(192);
     const fallbackIcon512 = createAppIconDataUrl(512);
 
-    // Substitui qualquer imagem de ícone quebrada pelo ícone PNG gerado
     document.querySelectorAll('img[src*="icon-192x192.png"]').forEach((img) => {
       img.onerror = () => {
         img.onerror = null;
@@ -509,7 +489,7 @@
       };
     });
 
-    // Verifica se manifest.json e os ícones existem; se não existirem, injeta manifest válido para o Chrome habilitar a instalação
+    // Garante manifest válido e service worker para que o navegador libere a instalação direta
     (async function ensureInstallableManifest() {
       let needsDynamicManifest = false;
       try {
@@ -589,6 +569,8 @@
     } catch (e) {
       console.warn("Firebase offline/indisponível no ambiente:", e);
     }
+
+    let currentUser = null;
 
     function getLoggedUserName() {
       const email = (currentUser && currentUser.email) ? currentUser.email : "";
@@ -765,7 +747,6 @@
 
     // Estado principal do app
     let sessionMode = null; // "local" ou "firebase"
-    let currentUser = null;
     let unsubDoc = null;
     let unsubChat = null;
     let editingIndex = null;
@@ -843,8 +824,6 @@
       }
     }
 
-
-
     // Alternar abas Entrar / Criar Conta
     let isRegisterMode = false;
     const tabLogin = document.getElementById("tab-login");
@@ -887,7 +866,6 @@
           return;
         } catch (err) {
           const code = err && err.code ? String(err.code) : "";
-          // Se estiver em preview/iframe/rede bloqueada ou conta não encontrada no modo de teste, permite entrar localmente com o e-mail informado
           const isNetworkOrOriginBlock =
             code.includes("network") ||
             code.includes("operation-not-allowed") ||
@@ -1261,7 +1239,7 @@
       });
     }
 
-    // Chat sincronizado entre celulares na mesma conta (WhatsApp checkmarks + nome do usuário)
+    // Chat sincronizado entre celulares na mesma conta
     function renderDoubleCheckSvg(isRead) {
       const color = isRead ? "#22c55e" : "rgba(255,255,255,0.75)";
       return `
@@ -1394,7 +1372,7 @@
       input.value = "";
     });
 
-    // Gaveta lateral (garantindo abertura confiável em qualquer ambiente)
+    // Gaveta lateral
     function openDrawer() {
       const backdrop = document.getElementById("drawer-backdrop");
       const panel = document.getElementById("drawer-panel");
@@ -1423,23 +1401,16 @@
     document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
     document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
 
-    // Instalação PWA na primeira abertura como aplicativo normal (celular / navegador)
+    // Instalação PWA direta ao clicar no botão INSTALAR ESSE APLICATIVO (sem abrir modal dos três pontinhos)
     let deferredPrompt = null;
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.matchMedia("(display-mode: fullscreen)").matches ||
       window.navigator.standalone === true;
 
-    function isMobileDevice() {
-      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 768;
-    }
-
-    function openInstallPromptOnFirstUse() {
+    function showInstallBanner() {
       if (isStandalone) return;
       if (localStorage.getItem("meu_mercado_installed") === "1") return;
-      if (localStorage.getItem("meu_mercado_first_visit_done") === "1") return;
-
-      localStorage.setItem("meu_mercado_first_visit_done", "1");
       const banner = document.getElementById("install-banner");
       if (banner) {
         banner.classList.remove("hidden");
@@ -1448,27 +1419,32 @@
       safeIcons();
     }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone && localStorage.getItem("meu_mercado_installed") !== "1") {
-        const banner = document.getElementById("install-banner");
-        if (banner) {
-          banner.classList.remove("hidden");
-          banner.style.display = "block";
-        }
-      }
-    });
-
-    window.addEventListener("appinstalled", () => {
-      localStorage.setItem("meu_mercado_installed", "1");
+    function hideInstallBanner() {
       const banner = document.getElementById("install-banner");
       if (banner) {
         banner.classList.add("hidden");
         banner.style.display = "none";
       }
-      const modal = document.getElementById("install-modal");
-      if (modal) modal.classList.add("hidden");
+    }
+
+    function openInstallPromptOnFirstUse() {
+      if (isStandalone) return;
+      if (localStorage.getItem("meu_mercado_installed") === "1") return;
+      if (localStorage.getItem("meu_mercado_first_visit_done") === "1") return;
+      localStorage.setItem("meu_mercado_first_visit_done", "1");
+      showInstallBanner();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallBanner();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      localStorage.setItem("meu_mercado_installed", "1");
+      deferredPrompt = null;
+      hideInstallBanner();
     });
 
     if (!isStandalone) {
@@ -1480,39 +1456,54 @@
     }
 
     async function triggerInstall() {
+      const statusEl = document.getElementById("install-status-text");
+      const labelEl = document.getElementById("btn-banner-install-label");
+
+      // Se o navegador já expôs o prompt nativo, dispara direto deferredPrompt.prompt()
       if (deferredPrompt) {
         try {
+          if (labelEl) labelEl.textContent = "INSTALANDO...";
           deferredPrompt.prompt();
           const choice = await deferredPrompt.userChoice;
+          deferredPrompt = null;
           if (choice && choice.outcome === "accepted") {
             localStorage.setItem("meu_mercado_installed", "1");
-            const banner = document.getElementById("install-banner");
-            if (banner) {
-              banner.classList.add("hidden");
-              banner.style.display = "none";
-            }
+            if (statusEl) statusEl.textContent = "Aplicativo instalado com sucesso!";
+            hideInstallBanner();
+            return;
           }
+          if (labelEl) labelEl.textContent = "INSTALAR ESSE APLICATIVO";
+          if (statusEl) statusEl.textContent = "Instalação cancelada. Toque novamente para instalar.";
+          return;
         } catch (_) {
-          document.getElementById("install-modal").classList.remove("hidden");
+          deferredPrompt = null;
         }
-        deferredPrompt = null;
-      } else {
-        document.getElementById("install-modal").classList.remove("hidden");
-        safeIcons();
+      }
+
+      // Tentativa direta de disparo de instalação / atalho de app sem modal de três pontinhos
+      if (labelEl) labelEl.textContent = "INICIANDO INSTALAÇÃO...";
+      if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "REQUEST_INSTALL" });
+      }
+      if (navigator.getInstalledRelatedApps) {
+        try {
+          const related = await navigator.getInstalledRelatedApps();
+          if (Array.isArray(related) && related.length > 0) {
+            localStorage.setItem("meu_mercado_installed", "1");
+            hideInstallBanner();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (labelEl) labelEl.textContent = "INSTALAR ESSE APLICATIVO";
+      if (statusEl) {
+        statusEl.textContent = "Aguardando confirmação de instalação do navegador neste dispositivo.";
       }
     }
 
     document.getElementById("btn-banner-install").addEventListener("click", triggerInstall);
-    document.getElementById("btn-banner-close").addEventListener("click", () => {
-      const banner = document.getElementById("install-banner");
-      if (banner) {
-        banner.classList.add("hidden");
-        banner.style.display = "none";
-      }
-    });
-    document.getElementById("btn-close-install-modal").addEventListener("click", () => {
-      document.getElementById("install-modal").classList.add("hidden");
-    });
+    document.getElementById("btn-banner-close").addEventListener("click", hideInstallBanner);
 
     // Renderização geral
     function renderAll() {
@@ -1595,3 +1586,4 @@
   </script>
 </body>
 </html>
+```
